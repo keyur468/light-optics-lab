@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Light Reflection & Color Optics Lab</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom styling for sleek dark-mode range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 9999px;
+      background: #1e293b;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 9999px;
+      background: #818cf8;
+      border: 2px solid #0f172a;
+      margin-top: -6px;
+      box-shadow: 0 0 10px rgba(129, 140, 248, 0.5);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    /* Wavelength spectrum slider track */
+    #wavelength-slider::-webkit-slider-runnable-track {
+      background: linear-gradient(90deg, #7c3aed 0%, #2563eb 20%, #06b6d4 35%, #22c55e 52%, #eab308 70%, #f97316 84%, #ef4444 100%);
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen selection:bg-indigo-500/30">
+
+  <div class="max-w-7xl mx-auto px-4 py-5 sm:py-7 flex flex-col min-h-screen gap-5">
+
+    <!-- =========================================================
+         TOP HEADER & MODE TABS
+    ========================================================== -->
+    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shadow-lg shadow-indigo-500/10 shrink-0">
+          <!-- Prism / Light Beam Icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 20h20L12 3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2 13l7-1m6 0l7 3m-7-3l7-2" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            Light Reflection &amp; Color Optics Lab
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-400">
+            Interactive FY Engineering Physics Simulation
+          </p>
+        </div>
+      </div>
+
+      <!-- 3 Mode Tabs -->
+      <nav class="flex flex-wrap sm:flex-nowrap gap-2 bg-slate-900/90 p-1.5 rounded-2xl border border-slate-800" aria-label="Optics Lab Modes">
+        <button data-tab="reflection" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-md shadow-indigo-600/25">
+          1. Law of Reflection
+        </button>
+        <button data-tab="color" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-100 hover:bg-slate-800/70">
+          2. Color &amp; Absorption
+        </button>
+        <button data-tab="prism" class="tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-100 hover:bg-slate-800/70">
+          3. Prism Dispersion
+        </button>
+      </nav>
+    </header>
+
+    <!-- =========================================================
+         MAIN WORKSPACE GRID (Controls Left, Canvas Right)
+    ========================================================== -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-grow items-start">
+
+      <!-- LEFT PANEL: CONTROLS -->
+      <aside class="lg:col-span-4 bg-slate-900/80 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
+
+        <!-- -------------------------------------------------------
+             CONTROLS FOR TAB 1: LAW OF REFLECTION
+        -------------------------------------------------------- -->
+        <div id="controls-reflection" class="control-panel space-y-5">
+          <div class="border-b border-slate-800 pb-3">
+            <h2 class="text-base font-bold text-white">Mirror &amp; Wavelength Controls</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Drag the laser emitter on the canvas or adjust sliders below.</p>
+          </div>
+
+          <!-- Angle of Incidence -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <label for="angle-slider" class="font-medium text-slate-200">Angle of Incidence (θᵢ)</label>
+              <span id="angle-value" class="font-mono font-bold text-indigo-400">40°</span>
+            </div>
+            <input id="angle-slider" type="range" min="0" max="85" value="40" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+              <span>0° (Normal)</span>
+              <span>45°</span>
+              <span>85° (Grazing)</span>
+            </div>
+          </div>
+
+          <!-- Wavelength -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <label for="wavelength-slider" class="font-medium text-slate-200">Wavelength (λ)</label>
+              <div class="flex items-center gap-2">
+                <span id="wavelength-swatch" class="w-3.5 h-3.5 rounded-full border border-white/30"></span>
+                <span id="wavelength-value" class="font-mono font-bold text-emerald-400">532 nm (Green)</span>
+              </div>
+            </div>
+            <input id="wavelength-slider" type="range" min="380" max="700" value="532" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+              <span>380 nm (Violet)</span>
+              <span>550 nm</span>
+              <span>700 nm (Red)</span>
+            </div>
+          </div>
+
+          <!-- Beam Intensity / Glow -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <label for="intensity-slider" class="font-medium text-slate-200">Beam Intensity / Glow</label>
+              <span id="intensity-value" class="font-mono font-bold text-slate-300">85%</span>
+            </div>
+            <input id="intensity-slider" type="range" min="20" max="100" value="85" class="w-full" />
+          </div>
+
+          <!-- Surface Type Toggle -->
+          <div class="space-y-2 pt-1">
+            <span class="text-sm font-medium text-slate-200 block">Surface Type</span>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="surface-specular-btn" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-indigo-600/20 border-indigo-500 text-indigo-200">
+                Smooth Mirror<br><span class="text-[10px] opacity-75 font-normal">(Specular)</span>
+              </button>
+              <button id="surface-diffuse-btn" class="px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700">
+                Rough Surface<br><span class="text-[10px] opacity-75 font-normal">(Diffuse)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Show/Hide Protractor Toggle -->
+          <label class="flex items-center justify-between p-3 rounded-xl bg-slate-950/60 border border-slate-800 cursor-pointer">
+            <span class="text-sm font-medium text-slate-300">Show Protractor &amp; Angle Arcs</span>
+            <input id="protractor-toggle" type="checkbox" checked class="w-4 h-4 accent-indigo-500 rounded" />
+          </label>
+        </div>
+
+        <!-- -------------------------------------------------------
+             CONTROLS FOR TAB 2: COLOR & ABSORPTION
+        -------------------------------------------------------- -->
+        <div id="controls-color" class="control-panel hidden space-y-5">
+          <div class="border-b border-slate-800 pb-3">
+            <h2 class="text-base font-bold text-white">RGB Light &amp; Surface Controls</h2>
+            <p class="text-xs text-slate-400 mt-0.5">See how objects absorb some wavelengths and reflect others.</p>
+          </div>
+
+          <!-- Incoming Light RGB -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400">Incoming Light (RGB)</h3>
+              <span id="incoming-rgb-label" class="text-[11px] font-mono text-slate-400">rgb(255, 255, 255)</span>
+            </div>
+
+            <!-- Light Presets -->
+            <div class="grid grid-cols-2 gap-1.5">
+              <button class="light-preset px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" data-r="255" data-g="255" data-b="255">White Light</button>
+              <button class="light-preset px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 transition" data-r="255" data-g="0" data-b="0">Red Laser</button>
+              <button class="light-preset px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition" data-r="0" data-g="255" data-b="255">Cyan Light</button>
+              <button class="light-preset px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition" data-r="255" data-g="255" data-b="0">Yellow Light</button>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center gap-3 text-xs">
+                <span class="w-12 font-semibold text-rose-400">Red</span>
+                <input id="light-r" type="range" min="0" max="255" value="255" class="flex-1" />
+                <span id="light-r-val" class="w-8 text-right font-mono text-slate-300">255</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="w-12 font-semibold text-emerald-400">Green</span>
+                <input id="light-g" type="range" min="0" max="255" value="255" class="flex-1" />
+                <span id="light-g-val" class="w-8 text-right font-mono text-slate-300">255</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="w-12 font-semibold text-sky-400">Blue</span>
+                <input id="light-b" type="range" min="0" max="255" value="255" class="flex-1" />
+                <span id="light-b-val" class="w-8 text-right font-mono text-slate-300">255</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Object Surface Reflectance -->
+          <div class="space-y-3 pt-3 border-t border-slate-800">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400">Object Surface Reflectance (%)</h3>
+
+            <!-- Object Presets -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <button class="obj-preset px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-700 transition" data-name="Red Apple" data-r="95" data-g="10" data-b="10">Red Apple</button>
+              <button class="obj-preset px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition" data-name="Green Leaf" data-r="15" data-g="85" data-b="20">Green Leaf</button>
+              <button class="obj-preset px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition" data-name="Blue Denim" data-r="15" data-g="35" data-b="90">Blue Denim</button>
+              <button class="obj-preset px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 transition" data-name="Yellow Banana" data-r="95" data-g="85" data-b="10">Yellow Banana</button>
+              <button class="obj-preset px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition" data-name="White Paper" data-r="98" data-g="98" data-b="98">White Paper</button>
+              <button class="obj-preset px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-400 border border-slate-700 transition" data-name="Black Charcoal" data-r="8" data-g="8" data-b="8">Black Charcoal</button>
+            </div>
+
+            <div class="space-y-2 pt-1">
+              <div class="flex items-center gap-3 text-xs">
+                <span class="w-12 font-semibold text-rose-400">Red %</span>
+                <input id="obj-r" type="range" min="0" max="100" value="95" class="flex-1" />
+                <span id="obj-r-val" class="w-9 text-right font-mono text-slate-300">95%</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="w-12 font-semibold text-emerald-400">Green %</span>
+                <input id="obj-g" type="range" min="0" max="100" value="10" class="flex-1" />
+                <span id="obj-g-val" class="w-9 text-right font-mono text-slate-300">10%</span>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="w-12 font-semibold text-sky-400">Blue %</span>
+                <input id="obj-b" type="range" min="0" max="100" value="10" class="flex-1" />
+                <span id="obj-b-val" class="w-9 text-right font-mono text-slate-300">10%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Perceived Color Card -->
+          <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Perceived Color</span>
+              <span id="perceived-hex" class="text-xs font-mono font-bold text-slate-200">#F21A1A</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div id="perceived-swatch" class="w-12 h-12 rounded-xl border border-white/20 shadow-inner shrink-0"></div>
+              <p id="perceived-explanation" class="text-xs text-slate-300 leading-relaxed">
+                The surface absorbs green &amp; blue light and reflects red light to your eye.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- -------------------------------------------------------
+             CONTROLS FOR TAB 3: PRISM DISPERSION
+        -------------------------------------------------------- -->
+        <div id="controls-prism" class="control-panel hidden space-y-5">
+          <div class="border-b border-slate-800 pb-3">
+            <h2 class="text-base font-bold text-white">Prism Dispersion Controls</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Split white light into its VIBGYOR spectrum using Snell’s Law.</p>
+          </div>
+
+          <!-- Incident Angle -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <label for="prism-angle-slider" class="font-medium text-slate-200">Incident Angle (θ₁)</label>
+              <span id="prism-angle-val" class="font-mono font-bold text-indigo-400">45°</span>
+            </div>
+            <input id="prism-angle-slider" type="range" min="15" max="70" value="45" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-500 font-mono">
+              <span>15°</span>
+              <span>45°</span>
+              <span>70°</span>
+            </div>
+          </div>
+
+          <!-- Refractive Index / Material -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <label for="prism-n-slider" class="font-medium text-slate-200">Refractive Index (n)</label>
+              <span id="prism-n-val" class="font-mono font-bold text-cyan-400">1.52</span>
+            </div>
+            <input id="prism-n-slider" type="range" min="1.33" max="2.42" step="0.01" value="1.52" class="w-full" />
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-500">Material:</span>
+              <span id="prism-material-label" class="font-semibold text-indigo-300">Crown Glass</span>
+            </div>
+          </div>
+
+          <!-- Dispersion Spread Multiplier -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-sm">
+              <label for="prism-spread-slider" class="font-medium text-slate-200">Dispersion Spread</label>
+              <span id="prism-spread-val" class="font-mono font-bold text-amber-400">2.0×</span>
+            </div>
+            <input id="prism-spread-slider" type="range" min="1.0" max="4.0" step="0.1" value="2.0" class="w-full" />
+            <p class="text-[11px] text-slate-400">Exaggerates wavelength dispersion for clearer visual inspection.</p>
+          </div>
+
+          <!-- Physics Insight Box -->
+          <div class="p-3.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-slate-300 leading-relaxed space-y-1">
+            <p class="font-bold text-indigo-300">Why does Violet bend more than Red?</p>
+            <p>
+              Violet light has a shorter wavelength (~400 nm) than red (~700 nm), so it interacts more strongly with glass atoms, travels slower inside the prism, and experiences a higher refractive index (n<sub>violet</sub> &gt; n<sub>red</sub>).
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT PANEL: INTERACTIVE CANVAS & LIVE READOUTS -->
+      <section class="lg:col-span-8 flex flex-col gap-4">
+        <!-- Canvas Container -->
+        <div id="canvas-wrapper" class="relative w-full h-[380px] sm:h-[460px] lg:h-[500px] bg-[#060913] border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+          <canvas id="optics-canvas" class="block w-full h-full touch-none"></canvas>
+          <!-- Subtle Interactive Hint Badge -->
+          <div id="canvas-hint" class="absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-slate-900/80 border border-slate-700/70 text-[11px] text-slate-300 backdrop-blur-sm pointer-events-none">
+            Tip: Drag the laser source to change the angle!
+          </div>
+        </div>
+
+        <!-- Live Physics Readout Bar -->
+        <div id="readout-bar" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+          <!-- Dynamically populated by JS based on active tab -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="pt-3 border-t border-slate-900 text-center text-xs text-slate-500">
+      Light Reflection &amp; Color Optics Lab &bull; HTML5 Canvas + Tailwind CSS + Vanilla JS
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT SIMULATION ENGINE
+  ========================================================== -->
+  <script>
+    /*****************************************************************
+     * 1. GLOBAL STATE & DOM REFERENCES
+     *****************************************************************/
+    const canvas = document.getElementById('optics-canvas');
+    const ctx = canvas.getContext('2d');
+    const canvasWrapper = document.getElementById('canvas-wrapper');
+    const canvasHint = document.getElementById('canvas-hint');
+    const readoutBar = document.getElementById('readout-bar');
+
+    let activeTab = 'reflection'; // 'reflection' | 'color' | 'prism'
+    let canvasWidth = 800;
+    let canvasHeight = 480;
+    let isDraggingLaser = false;
+
+    // Tab 1: Law of Reflection State
+    const reflectionState = {
+      angleDeg: 40,
+      wavelength: 532,
+      intensity: 85,
+      surfaceType: 'specular', // 'specular' | 'diffuse'
+      showProtractor: true,
+      // Cached emitter coordinates for mouse/touch drag detection
+      emitterX: 0,
+      emitterY: 0,
+      mirrorX: 0,
+      mirrorY: 0
+    };
+
+    // Tab 2: Color & Absorption State
+    const colorState = {
+      lightR: 255,
+      lightG: 255,
+      lightB: 255,
+      objR: 95,
+      objG: 10,
+      objB: 10,
+      objName: 'Red Apple'
+    };
+
+    // Tab 3: Prism Dispersion State
+    const prismState = {
+      incidentAngle: 45,
+      nBase: 1.52,
+      spread: 2.0,
+      redDeviation: 0,
+      violetDeviation: 0,
+      isTIR: false
+    };
+
+    /*****************************************************************
+     * 2. PHYSICS & COLOR HELPER FUNCTIONS
+     *****************************************************************/
+
+    /**
+     * Converts a visible light wavelength (380nm - 700nm) into an RGB object
+     * and an approximate color name.
+     */
+    function wavelengthToRGB(wl) {
+      let r = 0, g = 0, b = 0;
+
+      if (wl >= 380 && wl < 440) {
+        r = -(wl - 440) / (440 - 380);
+        g = 0;
+        b = 1;
+      } else if (wl >= 440 && wl < 490) {
+        r = 0;
+        g = (wl - 440) / (490 - 440);
+        b = 1;
+      } else if (wl >= 490 && wl < 510) {
+        r = 0;
+        g = 1;
+        b = -(wl - 510) / (510 - 490);
+      } else if (wl >= 510 && wl < 580) {
+        r = (wl - 510) / (580 - 510);
+        g = 1;
+        b = 0;
+      } else if (wl >= 580 && wl < 645) {
+        r = 1;
+        g = -(wl - 645) / (645 - 580);
+        b = 0;
+      } else if (wl >= 645 && wl <= 700) {
+        r = 1;
+        g = 0;
+        b = 0;
+      }
+
+      // Edge attenuation near UV and IR limits
+      let factor = 1.0;
+      if (wl >= 380 && wl < 420) {
+        factor = 0.35 + 0.65 * (wl - 380) / (420 - 380);
+      } else if (wl > 660 && wl <= 700) {
+        factor = 0.55 + 0.45 * (700 - wl) / (700 - 660);
+      }
+
+      const R = Math.round(255 * Math.pow(r * factor, 0.8));
+      const G = Math.round(255 * Math.pow(g * factor, 0.8));
+      const B = Math.round(255 * Math.pow(b * factor, 0.8));
+
+      let name = 'Red';
+      if (wl < 435) name = 'Violet';
+      else if (wl < 485) name = 'Blue';
+      else if (wl < 505) name = 'Cyan';
+      else if (wl < 565) name = 'Green';
+      else if (wl < 590) name = 'Yellow';
+      else if (wl < 625) name = 'Orange';
+
+      return { r: R, g: G, b: B, css: `rgb(${R}, ${G}, ${B})`, name };
+    }
+
+    function rgbToHex(r, g, b) {
+      const toHex = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0').toUpperCase();
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+    }
+
+    function getMaterialName(n) {
+      if (n < 1.38) return 'Water';
+      if (n < 1.48) return 'Fused Silica';
+      if (n < 1.51) return 'Acrylic (PMMA)';
+      if (n < 1.58) return 'Crown Glass';
+      if (n < 1.72) return 'Flint Glass';
+      if (n < 1.95) return 'Sapphire / Dense Flint';
+      if (n < 2.25) return 'Cubic Zirconia';
+      return 'Diamond';
+    }
+
+    /**
+     * Draws a subtle optics-bench background grid on the canvas.
+     */
+    function drawLabGrid() {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      ctx.lineWidth = 1;
+      const step = 32;
+      for (let x = 0; x < canvasWidth; x += step) {
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvasHeight);
+        ctx.stroke();
+      }
+      for (let y = 0; y < canvasHeight; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvasWidth, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    /**
+     * Draws a glowing laser beam from (x1, y1) to (x2, y2).
+     */
+    function drawGlowingRay(x1, y1, x2, y2, color, width = 3, glow = 18, alpha = 1) {
+      if (alpha <= 0.02) return;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.lineCap = 'round';
+
+      // Outer neon glow
+      ctx.shadowColor = color;
+      ctx.shadowBlur = glow;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      // Bright white-hot core
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.55 * alpha})`;
+      ctx.lineWidth = Math.max(1, width * 0.4);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * Draws a small directional arrowhead at the midpoint of a ray.
+     */
+    function drawRayArrow(x1, y1, x2, y2, color, alpha = 1) {
+      if (alpha <= 0.08) return;
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      const size = 9;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.translate(mx, my);
+      ctx.rotate(angle);
+      ctx.beginPath();
+      ctx.moveTo(size, 0);
+      ctx.lineTo(-size * 0.7, -size * 0.55);
+      ctx.lineTo(-size * 0.7, size * 0.55);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    /*****************************************************************
+     * 3. TAB 1 RENDERER: LAW OF REFLECTION
+     *****************************************************************/
+    function renderReflectionScene() {
+      const cx = canvasWidth / 2;
+      const mirrorY = canvasHeight - 72;
+      const mirrorHalfW = Math.min(canvasWidth * 0.38, 260);
+      const rayLength = Math.min(canvasHeight * 0.66, canvasWidth * 0.42, 270);
+
+      reflectionState.mirrorX = cx;
+      reflectionState.mirrorY = mirrorY;
+
+      const rad = (reflectionState.angleDeg * Math.PI) / 180;
+      const wlColor = wavelengthToRGB(reflectionState.wavelength);
+      const intensityNorm = reflectionState.intensity / 100;
+
+      // Emitter position (left of normal)
+      const ex = cx - Math.sin(rad) * rayLength;
+      const ey = mirrorY - Math.cos(rad) * rayLength;
+      reflectionState.emitterX = ex;
+      reflectionState.emitterY = ey;
+
+      // 1. Draw Protractor & Angle Arcs (if enabled)
+      if (reflectionState.showProtractor) {
+        const protR = Math.min(130, rayLength * 0.55);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(cx, mirrorY, protR, Math.PI, 0, false);
+        ctx.stroke();
+
+        // Degree ticks every 15 degrees
+        for (let deg = -75; deg <= 75; deg += 15) {
+          const tickRad = ((deg - 90) * Math.PI) / 180;
+          const inner = deg % 30 === 0 ? protR - 10 : protR - 5;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(tickRad) * inner, mirrorY + Math.sin(tickRad) * inner);
+          ctx.lineTo(cx + Math.cos(tickRad) * protR, mirrorY + Math.sin(tickRad) * protR);
+          ctx.stroke();
+
+          if (deg % 30 === 0 && deg !== 0) {
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+            ctx.font = '10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+              `${Math.abs(deg)}°`,
+              cx + Math.cos(tickRad) * (protR + 14),
+              mirrorY + Math.sin(tickRad) * (protR + 14) + 3
+            );
+          }
+        }
+
+        // Angle of Incidence Arc (θi)
+        const arcR = 54;
+        ctx.strokeStyle = '#818cf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, mirrorY, arcR, -Math.PI / 2 - rad, -Math.PI / 2, false);
+        ctx.stroke();
+
+        // Angle of Reflection Arc (θr) - only in specular mode
+        if (reflectionState.surfaceType === 'specular') {
+          ctx.strokeStyle = '#34d399';
+          ctx.beginPath();
+          ctx.arc(cx, mirrorY, arcR, -Math.PI / 2, -Math.PI / 2 + rad, false);
+          ctx.stroke();
+        }
+
+        // Angle Labels
+        ctx.font = '600 12px Inter, sans-serif';
+        ctx.fillStyle = '#a5b4fc';
+        ctx.textAlign = 'center';
+        const labelR = arcR + 20;
+        ctx.fillText(
+          `θᵢ = ${reflectionState.angleDeg}°`,
+          cx - Math.sin(rad / 2) * labelR - 14,
+          mirrorY - Math.cos(rad / 2) * labelR
+        );
+
+        if (reflectionState.surfaceType === 'specular') {
+          ctx.fillStyle = '#6ee7b7';
+          ctx.fillText(
+            `θᵣ = ${reflectionState.angleDeg}°`,
+            cx + Math.sin(rad / 2) * labelR + 14,
+            mirrorY - Math.cos(rad / 2) * labelR
+          );
+        }
+        ctx.restore();
+      }
+
+      // 2. Draw Dashed Normal Line
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, mirrorY);
+      ctx.lineTo(cx, mirrorY - rayLength - 25);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.75)';
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('NORMAL (0°)', cx, mirrorY - rayLength - 33);
+      ctx.restore();
+
+      // 3. Draw Mirror / Rough Surface
+      ctx.save();
+      if (reflectionState.surfaceType === 'specular') {
+        // Smooth reflective mirror bar
+        const grad = ctx.createLinearGradient(cx - mirrorHalfW, mirrorY, cx + mirrorHalfW, mirrorY);
+        grad.addColorStop(0, '#334155');
+        grad.addColorStop(0.5, '#cbd5e1');
+        grad.addColorStop(1, '#334155');
+        ctx.fillStyle = grad;
+        ctx.fillRect(cx - mirrorHalfW, mirrorY, mirrorHalfW * 2, 10);
+
+        // Mirror hatching underneath
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1.2;
+        for (let x = cx - mirrorHalfW + 6; x < cx + mirrorHalfW; x += 14) {
+          ctx.beginPath();
+          ctx.moveTo(x, mirrorY + 10);
+          ctx.lineTo(x - 8, mirrorY + 20);
+          ctx.stroke();
+        }
+      } else {
+        // Rough / Diffuse jagged microscopic surface
+        ctx.beginPath();
+        ctx.moveTo(cx - mirrorHalfW, mirrorY + 14);
+        const teeth = 36;
+        const stepW = (mirrorHalfW * 2) / teeth;
+        for (let i = 0; i <= teeth; i++) {
+          const x = cx - mirrorHalfW + i * stepW;
+          const y = i % 2 === 0 ? mirrorY - 3 : mirrorY + 4;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(cx + mirrorHalfW, mirrorY + 14);
+        ctx.closePath();
+        ctx.fillStyle = '#475569';
+        ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 4. Draw Incident Ray
+      drawGlowingRay(ex, ey, cx, mirrorY, wlColor.css, 3.5, 22 * intensityNorm, intensityNorm);
+      drawRayArrow(ex, ey, cx, mirrorY, wlColor.css, intensityNorm);
+
+      // 5. Draw Reflected Ray(s)
+      if (reflectionState.surfaceType === 'specular') {
+        const rx = cx + Math.sin(rad) * rayLength;
+        const ry = mirrorY - Math.cos(rad) * rayLength;
+        drawGlowingRay(cx, mirrorY, rx, ry, wlColor.css, 3.5, 22 * intensityNorm, intensityNorm);
+        drawRayArrow(cx, mirrorY, rx, ry, wlColor.css, intensityNorm);
+      } else {
+        // Diffuse reflection: scatter multiple dimmer rays across hemisphere
+        const scatterAngles = [-68, -42, -18, 8, 32, 54, 74];
+        scatterAngles.forEach((deg, idx) => {
+          const sRad = (deg * Math.PI) / 180;
+          const sLen = rayLength * (0.62 + (idx % 3) * 0.12);
+          const sx = cx + Math.sin(sRad) * sLen;
+          const sy = mirrorY - Math.cos(sRad) * sLen;
+          drawGlowingRay(cx, mirrorY, sx, sy, wlColor.css, 2.2, 12 * intensityNorm, intensityNorm * 0.55);
+          drawRayArrow(cx, mirrorY, sx, sy, wlColor.css, intensityNorm * 0.55);
+        });
+      }
+
+      // 6. Impact Glow Dot on Mirror
+      ctx.save();
+      ctx.fillStyle = wlColor.css;
+      ctx.shadowColor = wlColor.css;
+      ctx.shadowBlur = 20 * intensityNorm;
+      ctx.beginPath();
+      ctx.arc(cx, mirrorY, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 7. Draw Draggable Laser Emitter Housing
+      ctx.save();
+      ctx.translate(ex, ey);
+      const aimAngle = Math.atan2(mirrorY - ey, cx - ex);
+      ctx.rotate(aimAngle);
+
+      // Laser body
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = isDraggingLaser ? '#818cf8' : '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-28, -11, 34, 22, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Emitter nozzle glow
+      ctx.fillStyle = wlColor.css;
+      ctx.beginPath();
+      ctx.arc(6, 0, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Update Live Readout Bar
+      readoutBar.innerHTML = `
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase font-semibold">Incidence (θᵢ)</p>
+          <p class="text-lg font-mono font-bold text-indigo-400">${reflectionState.angleDeg}°</p>
+        </div>
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase font-semibold">Reflection (θᵣ)</p>
+          <p class="text-lg font-mono font-bold text-emerald-400">${reflectionState.surfaceType === 'specular' ? reflectionState.angleDeg + '°' : 'Scattered'}</p>
+        </div>
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase font-semibold">Law Status</p>
+          <p class="text-sm sm:text-base font-bold text-white mt-0.5">${reflectionState.surfaceType === 'specular' ? 'θᵢ = θᵣ' : 'Diffuse Scatter'}</p>
+        </div>
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase font-semibold">Wavelength</p>
+          <p class="text-base font-mono font-bold" style="color:${wlColor.css}">${reflectionState.wavelength} nm</p>
+        </div>
+      `;
+    }
+
+    /*****************************************************************
+     * 4. TAB 2 RENDERER: COLOR & ABSORPTION
+     *****************************************************************/
+    function renderColorScene() {
+      const { lightR, lightG, lightB, objR, objG, objB } = colorState;
+
+      // Reflected RGB intensities = Incoming * (Surface Reflectance / 100)
+      const refR = Math.round(lightR * (objR / 100));
+      const refG = Math.round(lightG * (objG / 100));
+      const refB = Math.round(lightB * (objB / 100));
+
+      const sourceX = canvasWidth * 0.14;
+      const sourceY = canvasHeight * 0.25;
+      const blockX = canvasWidth * 0.5;
+      const blockY = canvasHeight * 0.68;
+      const blockW = Math.min(200, canvasWidth * 0.3);
+      const blockH = 74;
+      const eyeX = canvasWidth * 0.86;
+      const eyeY = canvasHeight * 0.25;
+
+      // 1. Draw Object Surface Block
+      const objPreviewR = Math.round((objR / 100) * 235);
+      const objPreviewG = Math.round((objG / 100) * 235);
+      const objPreviewB = Math.round((objB / 100) * 235);
+
+      ctx.save();
+      ctx.fillStyle = `rgb(${objPreviewR}, ${objPreviewG}, ${objPreviewB})`;
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(blockX - blockW / 2, blockY, blockW, blockH, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      // Label inside block
+      const brightness = (objPreviewR * 299 + objPreviewG * 587 + objPreviewB * 114) / 1000;
+      ctx.fillStyle = brightness > 125 ? '#0f172a' : '#f8fafc';
+      ctx.font = '700 13px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('OBJECT SURFACE', blockX, blockY + 32);
+      ctx.font = '500 11px Inter, sans-serif';
+      ctx.fillText(`R:${objR}%  G:${objG}%  B:${objB}%`, blockX, blockY + 52);
+      ctx.restore();
+
+      // 2. Draw 3 Parallel Rays (Red, Green, Blue)
+      const channels = [
+        { offset: -22, inVal: lightR, outVal: refR, color: '#ef4444', label: 'R' },
+        { offset: 0, inVal: lightG, outVal: refG, color: '#22c55e', label: 'G' },
+        { offset: 22, inVal: lightB, outVal: refB, color: '#3b82f6', label: 'B' }
+      ];
+
+      channels.forEach((ch) => {
+        const hitX = blockX + ch.offset;
+        const hitY = blockY;
+        const inAlpha = ch.inVal / 255;
+        const outAlpha = ch.outVal / 255;
+
+        // Incoming ray from Light Source to Block
+        if (inAlpha > 0.03) {
+          drawGlowingRay(sourceX + ch.offset * 0.5, sourceY + 22, hitX, hitY, ch.color, 3.2, 16 * inAlpha, inAlpha);
+          drawRayArrow(sourceX + ch.offset * 0.5, sourceY + 22, hitX, hitY, ch.color, inAlpha);
+        }
+
+        // Reflected ray from Block to Eye
+        if (outAlpha > 0.03) {
+          drawGlowingRay(hitX, hitY, eyeX + ch.offset * 0.5, eyeY + 18, ch.color, 3.2, 16 * outAlpha, outAlpha);
+          drawRayArrow(hitX, hitY, eyeX + ch.offset * 0.5, eyeY + 18, ch.color, outAlpha);
+        }
+
+        // Absorbed indicator (wavy line going down into block if absorbed > 25%)
+        const absorbedRatio = inAlpha - outAlpha;
+        if (absorbedRatio > 0.2) {
+          ctx.save();
+          ctx.strokeStyle = ch.color;
+          ctx.globalAlpha = Math.min(0.85, absorbedRatio);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let dy = 2; dy <= 20; dy += 2) {
+            const wx = hitX + Math.sin(dy * 0.8) * 3.5;
+            if (dy === 2) ctx.moveTo(wx, hitY + dy);
+            else ctx.lineTo(wx, hitY + dy);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+      });
+
+      // Absorbed caption below block if any light is absorbed
+      const totalIn = lightR + lightG + lightB;
+      const totalOut = refR + refG + refB;
+      if (totalIn - totalOut > 40) {
+        ctx.save();
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('↓ Absorbed wavelengths converted to heat', blockX, blockY + blockH + 22);
+        ctx.restore();
+      }
+
+      // 3. Draw Light Source Icon (Top Left)
+      ctx.save();
+      ctx.fillStyle = '#1e293b';
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(sourceX - 36, sourceY - 22, 72, 44, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      // Bulb glow
+      ctx.fillStyle = `rgb(${lightR}, ${lightG}, ${lightB})`;
+      ctx.shadowColor = `rgb(${lightR}, ${lightG}, ${lightB})`;
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.arc(sourceX, sourceY, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('LIGHT SOURCE', sourceX, sourceY - 30);
+      ctx.restore();
+
+      // 4. Draw Stylized Eye Icon (Top Right)
+      ctx.save();
+      ctx.translate(eyeX, eyeY);
+      // Outer eye almond shape
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-30, 0);
+      ctx.quadraticCurveTo(0, -24, 30, 0);
+      ctx.quadraticCurveTo(0, 24, -30, 0);
+      ctx.fill();
+      ctx.stroke();
+
+      // Iris colored with the perceived reflected color!
+      ctx.fillStyle = `rgb(${refR}, ${refG}, ${refB})`;
+      ctx.shadowColor = `rgb(${refR}, ${refG}, ${refB})`;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Pupil
+      ctx.fillStyle = '#020617';
+      ctx.beginPath();
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('OBSERVER EYE', 0, -28);
+      ctx.restore();
+
+      // 5. Update Perceived Color Card & Explanation
+      const hex = rgbToHex(refR, refG, refB);
+      document.getElementById('perceived-hex').textContent = hex;
+      document.getElementById('perceived-swatch').style.backgroundColor = `rgb(${refR}, ${refG}, ${refB})`;
+
+      const reflectedNames = [];
+      const absorbedNames = [];
+      if (lightR > 40) (refR > 60 ? reflectedNames.push('red') : absorbedNames.push('red'));
+      if (lightG > 40) (refG > 60 ? reflectedNames.push('green') : absorbedNames.push('green'));
+      if (lightB > 40) (refB > 60 ? reflectedNames.push('blue') : absorbedNames.push('blue'));
+
+      let explanation = '';
+      if (totalIn < 30) {
+        explanation = 'No incoming light is present, so the object appears completely black.';
+      } else if (reflectedNames.length === 0) {
+        explanation = `The surface absorbs almost all incoming ${absorbedNames.join(' & ')} light, making the object appear black.`;
+      } else if (absorbedNames.length === 0) {
+        explanation = `The surface reflects all incoming ${reflectedNames.join(', ')} light to your eye.`;
+      } else {
+        explanation = `The surface absorbs ${absorbedNames.join(' & ')} light and reflects ${reflectedNames.join(' & ')} light to your eye.`;
+      }
+      document.getElementById('perceived-explanation').textContent = explanation;
+
+      // Update Live Readout Bar
+      readoutBar.innerHTML = `
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase font-semibold">Reflected Red</p>
+          <p class="text-lg font-mono font-bold text-rose-400">${refR}</p>
+        </div>
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase font-semibold">Reflected Green</p>
+          <p class="text-lg font-mono font-bold text-emerald-400">${refG}</p>
+        </div>
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase font-semibold">Reflected Blue</p>
+          <p class="text-lg font-mono font-bold text-sky-400">${refB}</p>
+        </div>
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase font-semibold">Perceived Hex</p>
+          <p class="text-base font-mono font-bold text-white mt-0.5">${hex}</p>
+        </div>
+      `;
+    }
+
+    /*****************************************************************
+     * 5. TAB 3 RENDERER: PRISM DISPERSION
+     *****************************************************************/
+    function renderPrismScene() {
+      const cx = canvasWidth * 0.46;
+      const cy = canvasHeight * 0.56;
+      const apexDeg = 50; // Isosceles glass prism apex angle (50°) for clean dispersion across materials
+      const apexRad = (apexDeg * Math.PI) / 180;
+      const prismH = Math.min(230, canvasHeight * 0.56);
+      const halfBase = prismH * Math.tan(apexRad / 2);
+
+      // Prism triangle vertices: Top (A), Bottom-Left (B), Bottom-Right (C)
+      const Ax = cx, Ay = cy - prismH * 0.55;
+      const Bx = cx - halfBase, By = cy + prismH * 0.45;
+      const Cx = cx + halfBase, Cy = cy + prismH * 0.45;
+
+      // 1. Draw Glass Prism
+      ctx.save();
+      const glassGrad = ctx.createLinearGradient(Bx, Ay, Cx, Cy);
+      glassGrad.addColorStop(0, 'rgba(148, 163, 184, 0.18)');
+      glassGrad.addColorStop(0.5, 'rgba(56, 189, 248, 0.12)');
+      glassGrad.addColorStop(1, 'rgba(148, 163, 184, 0.22)');
+
+      ctx.beginPath();
+      ctx.moveTo(Ax, Ay);
+      ctx.lineTo(Bx, By);
+      ctx.lineTo(Cx, Cy);
+      ctx.closePath();
+      ctx.fillStyle = glassGrad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. Entry point on left face AB (midpoint)
+      const entryX = (Ax + Bx) / 2;
+      const entryY = (Ay + By) / 2;
+
+      // Left face normal pointing outward (to the upper-left)
+      const leftFaceAngle = Math.atan2(By - Ay, Bx - Ax);
+      const leftNormalOut = leftFaceAngle + Math.PI / 2; // outward normal angle
+      const leftNormalIn = leftNormalOut + Math.PI;      // inward normal angle
+
+      const i1Rad = (prismState.incidentAngle * Math.PI) / 180;
+      // Incoming ray travels towards (entryX, entryY) at angle (leftNormalIn - i1Rad)
+      const incomingDir = leftNormalIn - i1Rad;
+      const srcDist = Math.min(200, canvasWidth * 0.3);
+      const srcX = entryX - Math.cos(incomingDir) * srcDist;
+      const srcY = entryY - Math.sin(incomingDir) * srcDist;
+
+      // Draw White Light Incident Beam
+      drawGlowingRay(srcX, srcY, entryX, entryY, '#f8fafc', 5, 20, 1);
+      drawRayArrow(srcX, srcY, entryX, entryY, '#ffffff', 0.95);
+
+      // Draw Dashed Normal at Entry
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.beginPath();
+      ctx.moveTo(entryX + Math.cos(leftNormalOut) * 45, entryY + Math.sin(leftNormalOut) * 45);
+      ctx.lineTo(entryX + Math.cos(leftNormalIn) * 45, entryY + Math.sin(leftNormalIn) * 45);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. VIBGYOR Spectrum Ray Tracing through Prism
+      const spectrum = [
+        { name: 'Red', wl: 700, color: '#ef4444', deltaN: -0.020 },
+        { name: 'Orange', wl: 620, color: '#f97316', deltaN: -0.012 },
+        { name: 'Yellow', wl: 580, color: '#eab308', deltaN: -0.004 },
+        { name: 'Green', wl: 530, color: '#22c55e', deltaN: 0.004 },
+        { name: 'Blue', wl: 470, color: '#3b82f6', deltaN: 0.014 },
+        { name: 'Indigo', wl: 430, color: '#6366f1', deltaN: 0.022 },
+        { name: 'Violet', wl: 400, color: '#a855f7', deltaN: 0.030 }
+      ];
+
+      // Right face AC vector for ray-segment intersection
+      const rightFaceAngle = Math.atan2(Cy - Ay, Cx - Ax);
+      const rightNormalOut = rightFaceAngle - Math.PI / 2;
+
+      let redDev = 0;
+      let violetDev = 0;
+      let anyTIR = false;
+
+      spectrum.forEach((band) => {
+        const n = prismState.nBase + band.deltaN * prismState.spread;
+
+        // Snell's Law at Entry: sin(r1) = sin(i1) / n
+        const sinR1 = Math.sin(i1Rad) / n;
+        const r1Rad = Math.asin(Math.min(1, Math.max(-1, sinR1)));
+
+        // Internal ray direction
+        const internalDir = leftNormalIn - r1Rad;
+
+        // Intersect internal ray with right face AC
+        const dx1 = Math.cos(internalDir), dy1 = Math.sin(internalDir);
+        const dx2 = Cx - Ax, dy2 = Cy - Ay;
+        const denom = dx1 * dy2 - dy1 * dx2;
+        if (Math.abs(denom) < 1e-6) return;
+
+        const t = ((Ax - entryX) * dy2 - (Ay - entryY) * dx2) / denom;
+        const exitX = entryX + t * dx1;
+        const exitY = entryY + t * dy1;
+
+        // Draw internal refracted ray
+        drawGlowingRay(entryX, entryY, exitX, exitY, band.color, 2.2, 8, 0.85);
+
+        // Angle of incidence at second face: r2 = A - r1
+        const r2Rad = apexRad - r1Rad;
+        const sinE = n * Math.sin(r2Rad);
+
+        if (sinE >= 0.995) {
+          // Total Internal Reflection!
+          anyTIR = true;
+          const tirDir = internalDir + (Math.PI - 2 * r2Rad);
+          const tirX = exitX + Math.cos(tirDir) * 90;
+          const tirY = exitY + Math.sin(tirDir) * 90;
+          drawGlowingRay(exitX, exitY, tirX, tirY, band.color, 2.2, 10, 0.75);
+        } else {
+          // Refracted emergent ray into air
+          const eRad = Math.asin(sinE);
+          const emergentDir = rightNormalOut + eRad;
+          const outDist = Math.min(280, canvasWidth * 0.42);
+          const endX = exitX + Math.cos(emergentDir) * outDist;
+          const endY = exitY + Math.sin(emergentDir) * outDist;
+
+          drawGlowingRay(exitX, exitY, endX, endY, band.color, 3.2, 16, 0.95);
+
+          // Total Deviation δ = i1 + e - A
+          const devDeg = ((i1Rad + eRad - apexRad) * 180) / Math.PI;
+          if (band.wl === 700) redDev = devDeg;
+          if (band.wl === 400) violetDev = devDeg;
+        }
+      });
+
+      prismState.redDeviation = redDev;
+      prismState.violetDeviation = violetDev;
+      prismState.isTIR = anyTIR;
+
+      // Label White Light
+      ctx.save();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('WHITE LIGHT', srcX + 20, srcY - 12);
+
+      if (anyTIR) {
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '600 12px Inter, sans-serif';
+        ctx.fillText('Total Internal Reflection! Increase Incident Angle.', cx, 32);
+      }
+      ctx.restore();
+
+      // Update Live Readout Bar
+      readoutBar.innerHTML = `
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase font-semibold">Red Bend (700nm)</p>
+          <p class="text-lg font-mono font-bold text-rose-400">${anyTIR && redDev === 0 ? 'TIR' : redDev.toFixed(1) + '°'}</p>
+        </div>
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase font-semibold">Violet Bend (400nm)</p>
+          <p class="text-lg font-mono font-bold text-purple-400">${anyTIR && violetDev === 0 ? 'TIR' : violetDev.toFixed(1) + '°'}</p>
+        </div>
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase font-semibold">Angular Spread</p>
+          <p class="text-lg font-mono font-bold text-amber-400">${anyTIR ? '—' : Math.abs(violetDev - redDev).toFixed(1) + '°'}</p>
+        </div>
+        <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+          <p class="text-[11px] text-slate-400 uppercase font-semibold">Material</p>
+          <p class="text-sm sm:text-base font-bold text-cyan-300 mt-0.5 truncate">${getMaterialName(prismState.nBase)}</p>
+        </div>
+      `;
+    }
+
+    /*****************************************************************
+     * 6. MASTER DRAW & RESPONSIVE CANVAS RESIZING
+     *****************************************************************/
+    function render() {
+      ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+      drawLabGrid();
+
+      if (activeTab === 'reflection') {
+        renderReflectionScene();
+      } else if (activeTab === 'color') {
+        renderColorScene();
+      } else if (activeTab === 'prism') {
+        renderPrismScene();
+      }
+    }
+
+    function resizeCanvas() {
+      const rect = canvasWrapper.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvasWidth = rect.width;
+      canvasHeight = rect.height;
+
+      canvas.width = Math.floor(canvasWidth * dpr);
+      canvas.height = Math.floor(canvasHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      render();
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+
+    /*****************************************************************
+     * 7. INTERACTIVE CANVAS DRAGGING (TAB 1 LASER EMITTER)
+     *****************************************************************/
+    function getPointerPos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function handlePointerDown(evt) {
+      if (activeTab !== 'reflection') return;
+      const pos = getPointerPos(evt);
+      const dist = Math.hypot(pos.x - reflectionState.emitterX, pos.y - reflectionState.emitterY);
+      if (dist < 42) {
+        isDraggingLaser = true;
+        canvas.style.cursor = 'grabbing';
+      }
+    }
+
+    function handlePointerMove(evt) {
+      if (activeTab !== 'reflection') return;
+      const pos = getPointerPos(evt);
+
+      if (!isDraggingLaser) {
+        const dist = Math.hypot(pos.x - reflectionState.emitterX, pos.y - reflectionState.emitterY);
+        canvas.style.cursor = dist < 42 ? 'grab' : 'default';
+        return;
+      }
+
+      // Compute angle from vertical normal (left side of mirror)
+      const dx = reflectionState.mirrorX - pos.x;
+      const dy = reflectionState.mirrorY - pos.y;
+      if (dy <= 10) return;
+
+      let deg = Math.round((Math.atan2(dx, dy) * 180) / Math.PI);
+      deg = Math.max(0, Math.min(85, deg));
+
+      reflectionState.angleDeg = deg;
+      document.getElementById('angle-slider').value = deg;
+      document.getElementById('angle-value').textContent = `${deg}°`;
+      render();
+    }
+
+    function handlePointerUp() {
+      isDraggingLaser = false;
+      canvas.style.cursor = 'default';
+    }
+
+    canvas.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('mousemove', handlePointerMove);
+    window.addEventListener('mouseup', handlePointerUp);
+
+    canvas.addEventListener('touchstart', handlePointerDown, { passive: true });
+    window.addEventListener('touchmove', handlePointerMove, { passive: true });
+    window.addEventListener('touchend', handlePointerUp);
+
+    /*****************************************************************
+     * 8. UI EVENT LISTENERS (TABS, SLIDERS, PRESETS)
+     *****************************************************************/
+    // Mode Tab Switching
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const controlPanels = {
+      reflection: document.getElementById('controls-reflection'),
+      color: document.getElementById('controls-color'),
+      prism: document.getElementById('controls-prism')
+    };
+
+    const tabHints = {
+      reflection: 'Tip: Drag the laser source directly on the canvas to change θᵢ!',
+      color: 'Tip: Try shining a Red Laser on a Green Leaf to see why it looks black!',
+      prism: 'Tip: Increase Dispersion Spread or switch to Diamond (n = 2.42)!'
+    };
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        tabButtons.forEach((b) => {
+          b.className = 'tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-400 hover:text-slate-100 hover:bg-slate-800/70';
+        });
+        btn.className = 'tab-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-indigo-600 text-white shadow-md shadow-indigo-600/25';
+
+        Object.entries(controlPanels).forEach(([key, panel]) => {
+          panel.classList.toggle('hidden', key !== activeTab);
+        });
+
+        canvasHint.textContent = tabHints[activeTab];
+        render();
+      });
+    });
+
+    // --- Tab 1 Controls ---
+    const angleSlider = document.getElementById('angle-slider');
+    const wavelengthSlider = document.getElementById('wavelength-slider');
+    const intensitySlider = document.getElementById('intensity-slider');
+    const specularBtn = document.getElementById('surface-specular-btn');
+    const diffuseBtn = document.getElementById('surface-diffuse-btn');
+    const protractorToggle = document.getElementById('protractor-toggle');
+
+    function updateWavelengthUI() {
+      const wl = parseInt(wavelengthSlider.value, 10);
+      reflectionState.wavelength = wl;
+      const c = wavelengthToRGB(wl);
+      document.getElementById('wavelength-swatch').style.backgroundColor = c.css;
+      const valEl = document.getElementById('wavelength-value');
+      valEl.textContent = `${wl} nm (${c.name})`;
+      valEl.style.color = c.css;
+    }
+
+    angleSlider.addEventListener('input', () => {
+      reflectionState.angleDeg = parseInt(angleSlider.value, 10);
+      document.getElementById('angle-value').textContent = `${reflectionState.angleDeg}°`;
+      render();
+    });
+
+    wavelengthSlider.addEventListener('input', () => {
+      updateWavelengthUI();
+      render();
+    });
+
+    intensitySlider.addEventListener('input', () => {
+      reflectionState.intensity = parseInt(intensitySlider.value, 10);
+      document.getElementById('intensity-value').textContent = `${reflectionState.intensity}%`;
+      render();
+    });
+
+    specularBtn.addEventListener('click', () => {
+      reflectionState.surfaceType = 'specular';
+      specularBtn.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-indigo-600/20 border-indigo-500 text-indigo-200';
+      diffuseBtn.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700';
+      render();
+    });
+
+    diffuseBtn.addEventListener('click', () => {
+      reflectionState.surfaceType = 'diffuse';
+      diffuseBtn.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-indigo-600/20 border-indigo-500 text-indigo-200';
+      specularBtn.className = 'px-3 py-2.5 rounded-xl text-xs font-semibold border transition-all bg-slate-950/60 border-slate-800 text-slate-400 hover:border-slate-700';
+      render();
+    });
+
+    protractorToggle.addEventListener('change', () => {
+      reflectionState.showProtractor = protractorToggle.checked;
+      render();
+    });
+
+    // --- Tab 2 Controls ---
+    const lightSliders = {
+      r: document.getElementById('light-r'),
+      g: document.getElementById('light-g'),
+      b: document.getElementById('light-b')
+    };
+    const objSliders = {
+      r: document.getElementById('obj-r'),
+      g: document.getElementById('obj-g'),
+      b: document.getElementById('obj-b')
+    };
+
+    function syncColorSliders() {
+      colorState.lightR = parseInt(lightSliders.r.value, 10);
+      colorState.lightG = parseInt(lightSliders.g.value, 10);
+      colorState.lightB = parseInt(lightSliders.b.value, 10);
+      document.getElementById('light-r-val').textContent = colorState.lightR;
+      document.getElementById('light-g-val').textContent = colorState.lightG;
+      document.getElementById('light-b-val').textContent = colorState.lightB;
+      document.getElementById('incoming-rgb-label').textContent = `rgb(${colorState.lightR}, ${colorState.lightG}, ${colorState.lightB})`;
+
+      colorState.objR = parseInt(objSliders.r.value, 10);
+      colorState.objG = parseInt(objSliders.g.value, 10);
+      colorState.objB = parseInt(objSliders.b.value, 10);
+      document.getElementById('obj-r-val').textContent = `${colorState.objR}%`;
+      document.getElementById('obj-g-val').textContent = `${colorState.objG}%`;
+      document.getElementById('obj-b-val').textContent = `${colorState.objB}%`;
+      render();
+    }
+
+    [...Object.values(lightSliders), ...Object.values(objSliders)].forEach((el) => {
+      el.addEventListener('input', syncColorSliders);
+    });
+
+    document.querySelectorAll('.light-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        lightSliders.r.value = btn.dataset.r;
+        lightSliders.g.value = btn.dataset.g;
+        lightSliders.b.value = btn.dataset.b;
+        syncColorSliders();
+      });
+    });
+
+    document.querySelectorAll('.obj-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        objSliders.r.value = btn.dataset.r;
+        objSliders.g.value = btn.dataset.g;
+        objSliders.b.value = btn.dataset.b;
+        colorState.objName = btn.dataset.name;
+        syncColorSliders();
+      });
+    });
+
+    // --- Tab 3 Controls ---
+    const prismAngleSlider = document.getElementById('prism-angle-slider');
+    const prismNSlider = document.getElementById('prism-n-slider');
+    const prismSpreadSlider = document.getElementById('prism-spread-slider');
+
+    prismAngleSlider.addEventListener('input', () => {
+      prismState.incidentAngle = parseInt(prismAngleSlider.value, 10);
+      document.getElementById('prism-angle-val').textContent = `${prismState.incidentAngle}°`;
+      render();
+    });
+
+    prismNSlider.addEventListener('input', () => {
+      prismState.nBase = parseFloat(prismNSlider.value);
+      document.getElementById('prism-n-val').textContent = prismState.nBase.toFixed(2);
+      document.getElementById('prism-material-label').textContent = getMaterialName(prismState.nBase);
+      render();
+    });
+
+    prismSpreadSlider.addEventListener('input', () => {
+      prismState.spread = parseFloat(prismSpreadSlider.value);
+      document.getElementById('prism-spread-val').textContent = `${prismState.spread.toFixed(1)}×`;
+      render();
+    });
+
+    /*****************************************************************
+     * 9. INITIALIZE APP ON LOAD
+     *****************************************************************/
+    window.addEventListener('load', () => {
+      updateWavelengthUI();
+      resizeCanvas();
+    });
+  </script>
+</body>
+</html>
